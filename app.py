@@ -150,12 +150,23 @@ def parse_docx_plan(file, ano_selecionado):
     return pd.DataFrame(extracted_rows)
 
 def load_initial_data():
+    # Lista atualizada sem EREF EDUCADOR PAULO FREIRE, EREFEM Educador Paulo Freire e Jornalista Costa Porto
     escolas_prioritarias = [
-        "ALBERTO TÔRRES", "AMAURY DE MEDEIROS", "Aníbal Falcão", "Eleanor Roosevelt",
-        "EREF EDUCADOR PAULO FREIRE", "EREFEM Educador Paulo Freire", "EREM DOM SEBASTIÃO LEME",
-        "EREM Joaquim Nabuco", "EREM Trajano Chacon", "Joaquim Xavier de Brito",
-        "Jordão Emerenciano", "Jornalista Costa Porto", "José Mariano",
-        "Mar. Eurico Gaspar Dutra", "MARIA DA CONCEIÇÃO", "Maria Rita Lessa", "Senador Novaes Filho", "Escola Padre Dehon"]
+        "ALBERTO TÔRRES", 
+        "AMAURY DE MEDEIROS", 
+        "Aníbal Falcão", 
+        "Eleanor Roosevelt",
+        "EREM DOM SEBASTIÃO LEME",
+        "EREM Joaquim Nabuco", 
+        "EREM Trajano Chacon", 
+        "Joaquim Xavier de Brito",
+        "Jordão Emerenciano", 
+        "José Mariano",
+        "Mar. Eurico Gaspar Dutra", 
+        "MARIA DA CONCEIÇÃO", 
+        "Maria Rita Lessa", 
+        "Senador Novaes Filho"
+    ]
 
     hab_curr = "(EM13MAT501PE40) Investigar relações entre números expressos em tabelas..."
     hab_saepe = "D19 – Resolver problema envolvendo uma função do 1º grau."
@@ -188,9 +199,15 @@ def load_initial_data():
                 })
     return pd.DataFrame(data)
 
-# Inicialização Persistente
+# Inicialização Persistente com remoção de escolas descontinuadas
+escolas_remover = ["EREF EDUCADOR PAULO FREIRE", "EREFEM Educador Paulo Freire", "Jornalista Costa Porto"]
+
 if os.path.exists(DATA_FILE):
-    st.session_state.df_escolas = pd.read_csv(DATA_FILE)
+    df_carregado = pd.read_csv(DATA_FILE)
+    # Filtra mantendo apenas escolas válidas
+    df_carregado = df_carregado[~df_carregado["Escola"].isin(escolas_remover)]
+    st.session_state.df_escolas = df_carregado
+    save_data_to_disk(df_carregado)
 else:
     st.session_state.df_escolas = load_initial_data()
     save_data_to_disk(st.session_state.df_escolas)
